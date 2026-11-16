@@ -1,0 +1,94 @@
+# dsh-pdf-scan-to-obsidian
+
+> 把**扫描版 PDF** 变成 Obsidian 笔记的 DSH 插件。识别交给 PaddleOCR-VL，格式交给本地脚本，
+> 模型只在可疑处看图核对。
+
+装完之后你不用碰命令行：插件自己建 Python 环境、自己配 Token、自己把 skill 放进
+`<DSH_HOME>/skills/`。
+
+## 安装
+
+**方式一：本地目录**
+
+1. 下载或 clone 本仓库
+2. 先在仓库目录里跑一次 `npm install`（只为装 `@deepseek-ai/schemastery` 这一个依赖；
+   从 GitHub / tarball 安装时 pnpm 会自动处理，这一步只在「添加本地目录」时需要）
+3. DSH → 设置 → 插件 → 添加插件 → 选本目录
+4. 打开本插件的设置，粘贴 PaddleOCR Token（[AI Studio 账号页](https://aistudio.baidu.com/account/accessToken)获取）
+5. 等状态从「安装中」变成「已就绪」（约 8–12 分钟，后台进行）
+
+**方式二：命令行**
+
+```bash
+dsh plugin --profile desktop add link:/path/to/dsh-pdf-scan-to-obsidian
+```
+
+## 用法
+
+在一个会话里说：
+
+> 用 pdf-scan-to-obsidian 处理 `E:\book\高数.pdf` 第 82–140 页，输出到 `E:\vault\第2讲`，标题「第2讲 …」
+
+产出：
+
+```
+output/<讲名>/
+  00-提取报告.md       方法 / 覆盖 / 复核强度 / 存疑项
+  01-知识点-<主干>.md
+  02-例题-<主干>.md
+  03-课后题-<主干>.md
+  04-图表清单.md
+  附件/                插图裁片，文件名=图号
+```
+
+想换产出形态（不再出这五件套）：写一个 `layouts/xxx.py` 传给 `build.py --layout-file`，
+契约见 skill 里的 `layouts/README.md`。
+
+## 工作原理
+
+```
+插件（本仓库）
+  ├─ 投放 skill 文件 → <DSH_HOME>/skills/pdf-scan-to-obsidian/
+  ├─ 建 venv          → <DSH_HOME>/cache/pdfscan/venv（PyMuPDF + paddleocr）
+  ├─ 写 Token         → <skill>/.secrets.paddleocr
+  └─ 写解释器路径     → <skill>/.runtime/python.txt
+                ↓
+skill（识别流程）
+  pdf_prep → pdfscan_ocr → group_pages → repair → 转写 → 抽查 → build
+```
+
+识别后端是可插拔的：`tools/providers/<id>/provider.json` 声明每家的命令模板，
+`tools/pdfscan_ocr.py` 负责调度，`tools/validate_content_list.py` 负责验收「同构契约」。
+新增一家 = 加一个目录，不改下游代码。
+
+## 目录结构
+
+```
+├─ lib/index.js            插件逻辑（投放 skill / 建环境 / 写凭据）
+├─ cordis.patch.yml        挂载声明
+├─ assets/skills/          skill 模板（SKILL.md + tools/ + layouts/）
+├─ locale/                 中英文显示元数据
+├─ docs/DETAIL.md          插件详情页
+└─ icon.svg
+```
+
+## 更新
+
+1. `git pull`（或替换目录）
+2. 如果更新涉及 skill 模板：设置里打开「刷新 skill 文件」→ 保存 → 再关掉
+   （会覆盖你对 skill 文件的本地修改）
+
+## 卸载
+
+插件列表里移除。`<DSH_HOME>/skills/pdf-scan-to-obsidian` 和 `<DSH_HOME>/cache/pdfscan`
+需手工删除。
+
+## 限制
+
+- 首次安装必须联网（约 600MB 依赖）
+- 识别走第三方云服务，PDF 切片会上传到 PaddleOCR
+- 插件本身不做识别、不写笔记、不常驻进程
+
+## License
+
+MIT

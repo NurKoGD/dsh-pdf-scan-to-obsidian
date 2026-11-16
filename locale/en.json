@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Scanned PDF to Obsidian",
+    "description": "Turns scanned PDFs into Obsidian-ready notes via PaddleOCR-VL. The plugin provisions the Python environment, stores the token, and hosts the skill.",
+    "detail": "docs/DETAIL.md"
+  }
+}

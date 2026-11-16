@@ -1,0 +1,13 @@
+# ============================================================================
+# dsh-pdf-scan-to-obsidian —— bundle patch（插件自带的挂载声明）
+# ============================================================================
+# 装上之后，profile 的 dsh.profile.bundles 里列出本包名即生效；
+# 用户配置（Token / 镜像 / autoInstall）在设置页里改，这里只放默认值。
+# ============================================================================
+
+- insert:
+    - id: pdf-scan-to-obsidian
+      name: dsh-pdf-scan-to-obsidian
+      config:
+        autoInstall: true
+        refreshSkillFiles: false

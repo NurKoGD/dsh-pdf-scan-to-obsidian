@@ -1,0 +1,23 @@
+{
+  "id": "mineru",
+  "name": "MinerU 云",
+  "vendor": "MinerU 官方",
+  "priority": 30,
+  "mode": "dsh-tool",
+  "capabilities": ["formula", "table", "chart", "page_images", "bbox", "page_idx"],
+  "cost_unit": "page",
+  "max_file_mb": 200,
+  "default_model": "",
+  "credentials": [
+    {
+      "env": "MINERU_API_KEY",
+      "secrets_file": "",
+      "label": "API Key",
+      "where": "DSH 凭据库（~/.dsh/.credentials.yaml）",
+      "via": "dsh-credentials"
+    }
+  ],
+  "parse": null,
+  "adapt": null,
+  "notes": "这一步不由脚本发起：在 DSH 里用 dsh-pdf-mineru 插件的 async_parse_pdf 提交切片，产物在 ~/.dsh/cache/pdf-mineru/results/<hash>/files/*/，把 full.md / content_list.json / images 拷到 work/mineru_raw/。然后跑 `pdfscan_ocr.py run --provider mineru --import <content_list.json>` 登记。"
+}

@@ -1,0 +1,16 @@
+# 插件由用户本机生成，不进仓库
+node_modules/
+
+# skill 运行时产物（插件写进 <DSH_HOME>，不会出现在本仓库；这里只是防手滑）
+.venv/
+__pycache__/
+*.pyc
+.runtime/
+.secrets.*
+*.log
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

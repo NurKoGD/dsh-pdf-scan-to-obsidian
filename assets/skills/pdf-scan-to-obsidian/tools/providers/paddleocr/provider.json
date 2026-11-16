@@ -1,0 +1,29 @@
+{
+  "id": "paddleocr",
+  "name": "PaddleOCR-VL",
+  "vendor": "百度 AI Studio",
+  "priority": 10,
+  "mode": "script",
+  "capabilities": ["formula", "table", "chart", "page_images", "formula_number"],
+  "cost_unit": "page",
+  "max_file_mb": 200,
+  "default_model": "PaddleOCR-VL-1.6",
+  "credentials": [
+    {
+      "env": "PADDLEOCR_ACCESS_TOKEN",
+      "secrets_file": ".secrets.paddleocr",
+      "label": "Access Token",
+      "where": "https://aistudio.baidu.com/account/accessToken"
+    }
+  ],
+  "parse": {
+    "script": "tools/paddleocr_parse.py",
+    "args": ["--pdf", "{pdf}", "--out", "{result}", "--model", "{model?}", "--page-ranges", "{page_ranges?}"]
+  },
+  "adapt": {
+    "script": "tools/adapt_paddleocr.py",
+    "args": ["--result", "{result}", "--out", "{out}", "--first-page", "{first_page}",
+             "--images-dir", "{images_dir}", "--pages-dir", "{pages_dir}"]
+  },
+  "notes": "公式结构实测最好（display_formula 是独立块）。首次调用约 90 秒冷启动，之后约 6 秒/页；免费额度 3000 页/天。"
+}

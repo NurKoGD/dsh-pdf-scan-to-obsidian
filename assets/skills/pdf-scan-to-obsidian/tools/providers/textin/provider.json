@@ -1,0 +1,35 @@
+{
+  "id": "textin",
+  "name": "TextIn xParse",
+  "vendor": "合合信息",
+  "priority": 20,
+  "mode": "script",
+  "capabilities": ["table", "chart", "page_images", "watermark_removal", "dewarp"],
+  "cost_unit": "page",
+  "max_file_mb": 200,
+  "default_model": "",
+  "credentials": [
+    {
+      "env": "TI_APP_ID",
+      "secrets_file": ".secrets.textin",
+      "label": "App ID",
+      "where": "https://www.textin.com/"
+    },
+    {
+      "env": "TI_SECRET_CODE",
+      "secrets_file": ".secrets.textin",
+      "label": "Secret Code",
+      "where": "https://www.textin.com/"
+    }
+  ],
+  "parse": {
+    "script": "tools/textin_parse.py",
+    "args": ["--pdf", "{pdf}", "--out", "{result}", "--page-range", "{page_ranges?}"]
+  },
+  "adapt": {
+    "script": "tools/adapt_textin.py",
+    "args": ["--result", "{result}", "--out", "{out}", "--first-page", "{first_page}",
+             "--images-dir", "{images_dir}", "--pages-dir", "{pages_dir}"]
+  },
+  "notes": "纯标准库，零额外依赖，同步接口最快（45 页约 21 秒）。但没有独立行间公式类型，公式易内联碎片化。"
+}

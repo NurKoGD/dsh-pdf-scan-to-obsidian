@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# pdfscan —— 图片型 PDF → Obsidian 笔记 工具箱的统一入口（可放在 PATH 上的任何目录使用）
+#
+# 用法：  pdfscan <子命令> [参数...]      子命令参数原样透传给 book/tools/*.py
+# 位置：  工具箱默认在 $HOME/NurKoGD/book，可用环境变量 PDFSCAN_HOME 覆盖
+set -euo pipefail
+
+PDFSCAN_HOME="${PDFSCAN_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+PY="$PDFSCAN_HOME/.venv/bin/python"
+TOOLS="$PDFSCAN_HOME/tools"
+
+if [ ! -x "$PY" ]; then
+  echo "找不到 Python 环境：$PY" >&2
+  echo "先建一次： bash \"$TOOLS/setup.sh\"" >&2
+  exit 1
+fi
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  prep)    exec "$PY" "$TOOLS/pdf_prep.py" "$@" ;;
+  textin)  exec "$PY" "$TOOLS/textin_parse.py" "$@" ;;
+  paddle)  exec "$PY" "$TOOLS/paddleocr_parse.py" "$@" ;;
+  adapt)   exec "$PY" "$TOOLS/adapt_textin.py" "$@" ;;
+  adapt-textin)  exec "$PY" "$TOOLS/adapt_textin.py" "$@" ;;
+  adapt-paddle)  exec "$PY" "$TOOLS/adapt_paddleocr.py" "$@" ;;
+  group)   exec "$PY" "$TOOLS/group_pages.py" "$@" ;;
+  repair)  exec "$PY" "$TOOLS/repair_mineru.py" "$@" ;;
+  batches) exec "$PY" "$TOOLS/make_batches.py" "$@" ;;
+  fix)     exec "$PY" "$TOOLS/apply_fixes.py" "$@" ;;
+  check)   exec "$PY" "$TOOLS/check_batches.py" "$@" ;;
+  loss)    exec "$PY" "$TOOLS/loss_check.py" "$@" ;;
+  build)   exec "$PY" "$TOOLS/build.py" "$@" ;;
+  setup)   exec bash "$TOOLS/setup.sh" ;;
+  env)     exec "$PY" -c "import sys, pymupdf; print('python :', sys.executable); print('pymupdf:', pymupdf.__version__)" ;;
+  home)    echo "$PDFSCAN_HOME" ;;
+  help|--help|-h)
+    cat <<EOF
+pdfscan —— 图片型 PDF → Obsidian 笔记（MinerU / TextIn 识别 + 本地脚本格式化 + 定点看图核对）
+
+  识别后端三选一：
+    MinerU 云（默认）：pdfscan prep → 用 async_parse_pdf/read_pdf 提交切片
+    PaddleOCR-VL（首选备用）：pdfscan prep → pdfscan paddle → pdfscan adapt-paddle
+    TextIn 云（次选）：pdfscan prep → pdfscan textin → pdfscan adapt-textin
+
+  pdfscan prep    --pdf X.pdf --start A --end B [--dpi 200]       拆页 + 渲染页图
+  pdfscan paddle  --pdf 切片.pdf --out result.json                PaddleOCR-VL 解析（需凭据）
+  pdfscan textin  --pdf 切片.pdf --out result.json                TextIn xParse 解析（需凭据）
+  pdfscan adapt-paddle --result R.json --first-page A --out C.json  PaddleOCR → MinerU 同构
+  pdfscan adapt-textin --result R.json --first-page A --out C.json  TextIn → MinerU 同构
+  pdfscan group   --first-page A [--raw 路径] [--out-json 路径]    识别结果按页归组
+  pdfscan repair  --pages-raw X [--offset 6] [--dry-run]          确定性修复 \to 丢失 / 补页码
+  pdfscan batches [--batch-size 7]                                 切子代理批次
+  pdfscan fix     [--offset 6] [--work-dir DIR]                    回填复核修正
+  pdfscan check   [--sub fixed|out] [--work-dir DIR]               确定性检查
+  pdfscan loss    --content-list X --pages-raw Y [--offset 6]      内容丢失对照（逐级差分）
+  pdfscan build   --title "第N讲 …" --out-dir DIR [--pdf-range …]  组装三册 + 图表清单 + 报告
+  pdfscan setup                                                    重建 Python 环境
+  pdfscan env                                                      显示环境信息
+  pdfscan home                                                     显示工具箱位置
+
+  凭据：book/.secrets.paddleocr（PADDLEOCR_ACCESS_TOKEN）
+        book/.secrets.textin（TI_APP_ID / TI_SECRET_CODE）
+
+工具箱：$PDFSCAN_HOME（环境变量 PDFSCAN_HOME 可覆盖）
+完整流程与成本铁律：$TOOLS/README.md
+EOF
+    ;;
+  *) echo "未知子命令：$cmd" >&2; echo "跑 pdfscan help 看用法" >&2; exit 2 ;;
+esac
