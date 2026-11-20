@@ -100,10 +100,15 @@ window.__ModuleLoader__.load({
       idle: '尚未安装',
     }
 
+    // 已配置但没在编辑时，框里放固定长度的假值：type=password 会把它显示成一排圆点，
+    // 看起来"里面有东西"，但真 token 从不进页面。点一下输入框就清空，可以直接粘新的。
+    const TOKEN_MASK = 'x'.repeat(24)
+
     function Panel() {
       const [state, setState] = React.useState(null)
       const [error, setError] = React.useState('')
       const [token, setToken] = React.useState('')
+      const [editing, setEditing] = React.useState(false)
       const [pipIndexUrl, setPipIndexUrl] = React.useState('')
       const [autoInstall, setAutoInstall] = React.useState(true)
       const [msg, setMsg] = React.useState('')
@@ -148,6 +153,7 @@ window.__ModuleLoader__.load({
           const next = await jpost('/config', body)
           applyState(next)
           setToken('')
+          setEditing(false)
           const tail = next && next.config && next.config.tokenTail
           setMsg(tail ? '已保存（…' + tail + '）' : '已保存')
         } catch (e) {
@@ -194,16 +200,18 @@ window.__ModuleLoader__.load({
           h('div', { style: S.cardTitle }, 'PaddleOCR 凭据'),
           h('div', { style: S.label }, 'Access Token',
             cfg.hasToken
-              ? '（已配置：…' + (cfg.tokenTail || '????') + (cfg.tokenLength ? '，' + cfg.tokenLength + ' 位' : '') + '）'
+              ? '（已配置：…' + (cfg.tokenTail || '????') + (cfg.tokenLength ? '，' + cfg.tokenLength + ' 位' : '') + '，点框可覆盖）'
               : '（还没配置）'),
           h('input', {
             style: S.input,
             type: 'password',
             autoComplete: 'off',
             spellCheck: false,
-            placeholder: cfg.hasToken ? '已保存；要更换就粘贴新的 Token' : '粘贴 Access Token',
-            value: token,
-            onChange: (e) => setToken(e.target.value),
+            placeholder: cfg.hasToken ? '已保存（点这里可粘贴新的 Token）' : '粘贴 Access Token',
+            value: editing ? token : (cfg.hasToken ? TOKEN_MASK : ''),
+            onFocus: () => { if (!editing) { setEditing(true); setToken('') } },
+            onBlur: () => { if (!token.trim() && cfg.hasToken) setEditing(false) },
+            onChange: (e) => { setEditing(true); setToken(e.target.value) },
           }),
           h('div', { style: { ...S.hint, marginTop: 6 } },
             '保存后这个框会清空（页面不回显 Token），是否已配置看上面的「已配置：…末4位」。'),
