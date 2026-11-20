@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- **新增设置页**（浏览器半端 `client.js`）：注册 `settings.section`，左侧导航出现
+  「PDF 转 Obsidian」，可直接填 PaddleOCR Token、改 pip 镜像、开关自动安装、看环境状态
+- 宿主新增 `/api/pdfscan/{state,config,retry}` 路由（本机同源校验 + DSH 信任栅栏）
+- 设置存 `<DSH_HOME>/cache/pdfscan/settings.json`，**文件优先于行配置**，保存即生效、不用重启
+- 响应体从不回显 token；token 只落到 skill 的 `.secrets.paddleocr`
+- 单测 20 项（解释器发现 / 设置合并 / HTTP handler 与鉴权）
+
 ## 0.1.2
 
 - 文档：明确当前**只在 Windows 上实测过**，macOS / Linux 未验证（README + 详情页）

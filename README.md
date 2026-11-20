@@ -44,6 +44,24 @@ output/<讲名>/
 想换产出形态（不再出这五件套）：写一个 `layouts/xxx.py` 传给 `build.py --layout-file`，
 契约见 skill 里的 `layouts/README.md`。
 
+## 配置
+
+设置页在 **设置 → PDF 转 Obsidian**（左侧导航新增的一项，由插件的浏览器半端注册）：
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| PaddleOCR Token | 空 | AI Studio 账号页获取。只写进 skill 的 `.secrets.paddleocr`，界面不回显 |
+| 自动安装环境 | 开 | 首次加载时后台建 venv 并装依赖（约 600MB） |
+| pip 镜像 | 清华 | 直连 PyPI 在国内常超时 |
+| Python 路径 | 留空 | 优先 DSH 自带的 Python，其次 PATH |
+| 刷新 skill 文件 | 关 | 用插件里的模板覆盖本地 skill 文件（丢弃你的修改） |
+
+同一页还显示环境状态（未安装 / 安装中 / 已就绪 / 失败）、解释器路径、日志位置，带「重新检查」按钮。
+
+> 兜底：设置页打不开时也可以直接编辑
+> `<DSH_HOME>/skills/pdf-scan-to-obsidian/.secrets.paddleocr`（一行 `PADDLEOCR_ACCESS_TOKEN=…`）。
+> 设置页保存的值存在 `<DSH_HOME>/cache/pdfscan/settings.json`，优先生效。
+
 ## 工作原理
 
 ```
