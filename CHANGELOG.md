@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+- 修复「保存后看不出存没存」：保存后输入框仍会清空（不回显），但标题变成
+  「已配置：…末4位，40 位」，保存提示也带末 4 位；下方加了一行说明
+- 新增 `effectiveToken()`（设置页/行配置优先，其次 `.secrets.paddleocr`），
+  与 `tokenConfigured()` 共用同一份判定
+- 单测 25 项
+
 ## 0.2.1
 
 - 修复：设置页显示「还没配置 Token」，即使 skill 的 `.secrets.paddleocr` 里已经有值

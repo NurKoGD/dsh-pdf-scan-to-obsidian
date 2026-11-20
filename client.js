@@ -148,7 +148,8 @@ window.__ModuleLoader__.load({
           const next = await jpost('/config', body)
           applyState(next)
           setToken('')
-          setMsg('已保存')
+          const tail = next && next.config && next.config.tokenTail
+          setMsg(tail ? '已保存（…' + tail + '）' : '已保存')
         } catch (e) {
           setMsg('保存失败：' + String(e && e.message ? e.message : e))
         } finally {
@@ -192,16 +193,20 @@ window.__ModuleLoader__.load({
         h('div', { style: S.card },
           h('div', { style: S.cardTitle }, 'PaddleOCR 凭据'),
           h('div', { style: S.label }, 'Access Token',
-            cfg.hasToken ? '（已保存；留空 = 不修改）' : '（还没配置）'),
+            cfg.hasToken
+              ? '（已配置：…' + (cfg.tokenTail || '????') + (cfg.tokenLength ? '，' + cfg.tokenLength + ' 位' : '') + '）'
+              : '（还没配置）'),
           h('input', {
             style: S.input,
             type: 'password',
             autoComplete: 'off',
             spellCheck: false,
-            placeholder: cfg.hasToken ? '••••••••（留空则不修改）' : '粘贴 Access Token',
+            placeholder: cfg.hasToken ? '已保存；要更换就粘贴新的 Token' : '粘贴 Access Token',
             value: token,
             onChange: (e) => setToken(e.target.value),
           }),
+          h('div', { style: { ...S.hint, marginTop: 6 } },
+            '保存后这个框会清空（页面不回显 Token），是否已配置看上面的「已配置：…末4位」。'),
           h('div', { style: S.hint },
             '从 ',
             h('a', {
