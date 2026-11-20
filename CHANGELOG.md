@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- 文档：明确当前**只在 Windows 上实测过**，macOS / Linux 未验证（README + 详情页）
+
 ## 0.1.1
 
 - 解释器发现逻辑抽成可测的纯函数 `resolveBasePython`（按目标平台选 `path.win32` / `path.posix`），

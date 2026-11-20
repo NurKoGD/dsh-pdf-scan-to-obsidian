@@ -85,6 +85,8 @@ skill（识别流程）
 
 ## 限制
 
+- **平台：目前只在 Windows 上实测过**。macOS / Linux 的解释器发现逻辑有单测覆盖，但没有真机验证；
+  不保证能用（`pdfscan` 的 bash 入口方向是按 POSIX 写的，Windows 上用 Git Bash 验证过）
 - 首次安装必须联网（约 600MB 依赖）
 - 识别走第三方云服务，PDF 切片会上传到 PaddleOCR
 - 插件本身不做识别、不写笔记、不常驻进程
