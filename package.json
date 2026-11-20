@@ -1,6 +1,6 @@
 {
   "name": "dsh-pdf-scan-to-obsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "把扫描版 PDF 转成 Obsidian 笔记：自动建 Python 环境、托管 pdf-scan-to-obsidian skill、设置页里配 PaddleOCR Token。",
   "type": "module",
@@ -29,6 +29,9 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "scripts": {
+    "test": "node --test test/"
   },
   "keywords": [
     "dsh",

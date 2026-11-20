@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- 解释器发现逻辑抽成可测的纯函数 `resolveBasePython`（按目标平台选 `path.win32` / `path.posix`），
+  新增 `test/resolve-python.test.mjs` 覆盖 win32 / darwin / linux 三条分支（8 项）
+- `npm test` 可跑
+
 ## 0.1.0（初版）
 
 - 插件加载时把 `pdf-scan-to-obsidian` skill 投放到 `<DSH_HOME>/skills/`（已存在则不覆盖）
