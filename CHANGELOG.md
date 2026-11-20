@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- 修复：设置页显示「还没配置 Token」，即使 skill 的 `.secrets.paddleocr` 里已经有值
+  （现在三处任一有值都算已配置：设置页 / 行配置 / `.secrets.paddleocr`）
+- 单测 24 项（新增 token 判定 4 项）
+
 ## 0.2.0
 
 - **新增设置页**（浏览器半端 `client.js`）：注册 `settings.section`，左侧导航出现
