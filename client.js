@@ -153,6 +153,8 @@ window.__ModuleLoader__.load({
 
       const cfg = state.config || {}
       const runtime = state.runtime || {}
+      const skill = state.skill || {}
+      const skillNeedsRefresh = Boolean(skill.needsRefresh)
       const dirty = (editing && token.trim()) || pip !== (cfg.pipIndexUrl || '')
         || autoInstall !== Boolean(cfg.autoInstall)
 
@@ -180,6 +182,19 @@ window.__ModuleLoader__.load({
           setMsg('')
         } catch (e) {
           setMsg('失败：' + String(e && e.message ? e.message : e))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const refreshSkill = async () => {
+        setBusy(true)
+        setMsg('')
+        try {
+          applyState(await jpost('/refresh-skill', {}))
+          setMsg('已刷新')
+        } catch (e) {
+          setMsg('刷新失败：' + String(e && e.message ? e.message : e))
         } finally {
           setBusy(false)
         }
@@ -236,6 +251,21 @@ window.__ModuleLoader__.load({
             runtime.state === 'installing'
               ? null
               : h('button', { style: S.btn, disabled: busy, onClick: retry }, '重新检查'))),
+
+        // ── Skill 模板 ──
+        h('div', { style: S.field },
+          h('span', { style: S.label }, 'Skill 模板'),
+          h('div', { style: S.row },
+            h('span', { style: { fontSize: 13 } }, 'v' + (skill.plugin || '?')),
+            h('span', { style: { fontSize: 12, opacity: 0.6 } },
+              skillNeedsRefresh
+                ? '· 本地 ' + (skill.local ? 'v' + skill.local : '未知')
+                  + (skill.adopted ? '（登记）' : '') + ' · 需刷新'
+                : '· 已同步'),
+            h('span', { style: S.grow }),
+            skillNeedsRefresh
+              ? h('button', { style: S.btn, disabled: busy, onClick: refreshSkill }, '刷新')
+              : null)),
 
         // ── 高级（默认收起）──
         h('div', { style: S.field },

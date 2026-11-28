@@ -34,7 +34,6 @@ pdfscan build --type vocab-book …  # 按类型组装
 `types/README.md` 里，复制骨架后改字段即可，不需要改 `build.py`。
 
 ## 设置项
-
 | 字段 | 默认 | 说明 |
 |---|---|---|
 | PaddleOCR Token | 空 | AI Studio 账号页获取。只写进 skill 的 `.secrets.paddleocr` |
@@ -42,6 +41,14 @@ pdfscan build --type vocab-book …  # 按类型组装
 | pip 镜像 | 清华 | 直连 PyPI 在国内常超时 |
 | Python 路径 | 空 | 留空 = 优先 DSH 自带的 Python，其次 PATH |
 | 刷新 skill 文件 | 关 | 打开后会用插件里的模板覆盖本地 skill 文件（丢弃你的修改） |
+
+设置页里另有一行 **Skill 模板**，显示「模板 v0.4.1 · 本地 v0.3.0」这类版本对比：
+
+- 一致 → 显示「已同步」，不用管
+- 不一致 / 本地没有版本记录 → 显示「需刷新」，点旁边「刷新」即可对齐
+  （会覆盖你对 skill 文件的本地修改）
+
+升级插件后如果这一行提示「需刷新」，说明 skill 模板有更新，点一下才会真正用上新模板。
 
 ## 首次安装会发生什么
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- 设置页新增 **Skill 模板** 一行：显示「模板 vX · 本地 vY」，不一致时标 **需刷新** 并提供一键「刷新」
+  - 新增 `POST /api/pdfscan/refresh-skill`：按模板覆盖 skill 文件并写版本记录
+  - 本地 skill 没有版本记录（手动装的/老插件装的）时，自动登记为 `adopted`，
+    **仍然提示刷新**——不再静默地用着旧模板
+- `/api/pdfscan/state` 增加 `skill` 字段（`plugin` / `local` / `adopted` / `needsRefresh`）
+- 单测 28 → 31 项（刷新接口、版本登记、adopted 不被覆盖）
+
 ## 0.4.0
 
 - skill 模板升级为**教材类型系统**：输出形态不再写死成「知识点 / 例题 / 课后题」

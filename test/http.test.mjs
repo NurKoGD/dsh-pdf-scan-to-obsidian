@@ -1,12 +1,16 @@
 // 设置页 HTTP 接口的单测：不启服务器、不用浏览器，直接喂 req/res 给 handler。
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { Readable } from 'node:stream'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { registerRoutes } from '../lib/index.js'
+import { installSkillFiles, registerRoutes, skillVersionInfo } from '../lib/index.js'
+
+const PKG_VERSION = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+).version
 
 function makeCtx() {
   let captured = null
@@ -109,5 +113,56 @@ test('非本机 Host 被拒绝（403）', async () => {
   const res = fakeRes()
   await handle()(fakeReq('GET', '/api/pdfscan/state', null, { host: 'evil.example.com' }), res)
   assert.equal(res.out.code, 403)
+  rmSync(home, { recursive: true, force: true })
+})
+
+test('GET /state 带 skill 版本信息（本地没有记录 → 需刷新）', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'pdfscan-http-'))
+  const { ctx, handle } = makeCtx()
+  registerRoutes(ctx, home, join(home, 'skills', 'pdf-scan-to-obsidian'))
+  const res = fakeRes()
+  await handle()(fakeReq('GET', '/api/pdfscan/state'), res)
+  assert.equal(res.json.skill.plugin, PKG_VERSION)
+  assert.equal(res.json.skill.local, '')
+  assert.equal(res.json.skill.needsRefresh, true, '本地没有版本记录时应提示刷新')
+  rmSync(home, { recursive: true, force: true })
+})
+
+test('POST /refresh-skill 复制模板并写版本记录', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'pdfscan-http-'))
+  const skillDir = join(home, 'skills', 'pdf-scan-to-obsidian')
+  const { ctx, handle } = makeCtx()
+  registerRoutes(ctx, home, skillDir)
+  const res = fakeRes()
+  await handle()(fakeReq('POST', '/api/pdfscan/refresh-skill', {}), res)
+  assert.equal(res.out.code, 200)
+  assert.equal(res.json.skill.local, PKG_VERSION)
+  assert.equal(res.json.skill.needsRefresh, false)
+  assert.ok(existsSync(join(skillDir, 'SKILL.md')), '模板文件没复制过去')
+  assert.ok(existsSync(join(skillDir, 'types', 'math-textbook', 'type.json')), 'types 没复制过去')
+  const rec = JSON.parse(readFileSync(join(skillDir, '.plugin-version.json'), 'utf8'))
+  assert.equal(rec.version, PKG_VERSION)
+  assert.equal(rec.source, 'copy')
+  rmSync(home, { recursive: true, force: true })
+})
+
+test('已有 skill 目录但没有版本记录：登记为 adopted（内容可能旧），仍提示刷新', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'pdfscan-http-'))
+  const skillDir = join(home, 'skills', 'pdf-scan-to-obsidian')
+  mkdirSync(skillDir, { recursive: true })
+  writeFileSync(join(skillDir, 'SKILL.md'), '# 旧副本\n', 'utf8')
+  const { ctx, handle } = makeCtx()
+  installSkillFiles(skillDir, ctx, { refreshSkillFiles: false })
+
+  const info = skillVersionInfo(home)
+  assert.equal(info.local, PKG_VERSION)
+  assert.equal(info.adopted, true)
+  // 旧内容不能被覆盖
+  assert.equal(readFileSync(join(skillDir, 'SKILL.md'), 'utf8'), '# 旧副本\n')
+
+  registerRoutes(ctx, home, skillDir)
+  const res = fakeRes()
+  await handle()(fakeReq('GET', '/api/pdfscan/state'), res)
+  assert.equal(res.json.skill.needsRefresh, true, '登记来的版本应当仍提示刷新')
   rmSync(home, { recursive: true, force: true })
 })
