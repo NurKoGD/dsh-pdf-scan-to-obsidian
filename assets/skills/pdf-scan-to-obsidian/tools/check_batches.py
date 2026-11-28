@@ -6,6 +6,7 @@ r"""本地确定性检查：不调用模型，抓结构性/规范性问题。
 """
 import argparse
 import json
+import sys
 
 # --- 让脚本在两个 Python（Windows Anaconda / WSL）下都能正常输出中文 ---
 try:
@@ -30,9 +31,27 @@ _ap = argparse.ArgumentParser(description="确定性检查（水印/定界符/�
 _ap.add_argument("--work-dir", default="work")
 _ap.add_argument("--sub", default="out", help="检查哪个子目录：out（转写）或 fixed（已回填）")
 _ap.add_argument("--pages", default="", help='期望覆盖的页段，如 "82-124"；默认取数据的最小～最大页')
+_ap.add_argument("--type", dest="type_id", default="",
+                 help="按教材类型的 contract 一并验收（types/<id>/type.json）")
 _a = _ap.parse_args()
 WORK = _a.work_dir
 SUB = _a.sub
+
+# 类型契约（可选）
+TYPE = None
+if _a.type_id:
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import pdfscan_types
+        TYPE = pdfscan_types.load(_a.type_id)
+    except Exception as e:
+        raise SystemExit("装载类型 %r 失败：%r" % (_a.type_id, e))
+    print("按类型验收：%s（%s）" % (TYPE.get("name") or TYPE["_id"], TYPE["_id"]))
+_CONTRACT = (TYPE or {}).get("_contract") or {}
+_PAGE_REQ = _CONTRACT.get("page_required") or []
+_ITEM_REQ = {k[:-len("_required")]: v for k, v in _CONTRACT.items()
+             if k.endswith("_required") and k != "page_required" and isinstance(v, list)}
+_ANY_OF = _CONTRACT.get("at_least_one") or []
 
 issues = collections.defaultdict(list)
 stats = collections.Counter()
@@ -44,6 +63,23 @@ for f in sorted(glob.glob(os.path.join(WORK, SUB, "batch_*.json"))):
     doc = json.load(open(f, encoding="utf-8"))
     for p in doc["pages"]:
         pages_all.append((p["pdf_page"], bid))
+        # --- 类型契约：字段在不在 ---
+        if TYPE:
+            miss = [k for k in _PAGE_REQ if k not in p]
+            if miss:
+                issues["类型契约·缺页面字段"].append(
+                    {"batch": bid, "page": p["pdf_page"], "missing": miss})
+            if _ANY_OF and not any(p.get(k) for k in _ANY_OF):
+                issues["类型契约·整页为空"].append(
+                    {"batch": bid, "page": p["pdf_page"], "fields": _ANY_OF})
+            for kind, req in _ITEM_REQ.items():
+                plural = {"example": "examples", "exercise": "exercises",
+                          "figure": "figures", "item": "items"}.get(kind, kind + "s")
+                for i, it in enumerate(p.get(plural) or []):
+                    miss = [k for k in req if k not in it]
+                    if miss:
+                        issues["类型契约·%s缺字段" % kind].append(
+                            {"batch": bid, "page": p["pdf_page"], "index": i, "missing": miss})
         texts = {"knowledge_md": p.get("knowledge_md") or ""}
         for k in ("examples", "exercises"):
             for i, it in enumerate(p.get(k) or []):
@@ -58,7 +94,8 @@ for f in sorted(glob.glob(os.path.join(WORK, SUB, "batch_*.json"))):
                     stats["非编号条目"] += 1
                 else:
                     issues["无法解析题号的条目"].append({"batch": bid, "page": p["pdf_page"], "label": lab})
-        if not texts["knowledge_md"].strip() and not (p.get("examples") or p.get("exercises")):
+        if (not TYPE or "knowledge_md" in _PAGE_REQ) and \
+                not texts["knowledge_md"].strip() and not (p.get("examples") or p.get("exercises")):
             issues["空白页"].append({"batch": bid, "page": p["pdf_page"]})
         for name, t in texts.items():
             if not t:

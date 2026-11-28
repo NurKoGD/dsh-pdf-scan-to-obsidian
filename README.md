@@ -41,8 +41,16 @@ output/<讲名>/
   附件/                插图裁片，文件名=图号
 ```
 
-想换产出形态（不再出这五件套）：写一个 `layouts/xxx.py` 传给 `build.py --layout-file`，
-契约见 skill 里的 `layouts/README.md`。
+想换产出形态：用「教材类型」（`types/<id>/`）。插件里的 skill 自带 `math-textbook`，
+另有 `_template` 骨架和单词书 / 试卷 / 代码教材三种配方（见 `assets/skills/pdf-scan-to-obsidian/types/README.md`）：
+
+```bash
+pdfscan types list                    # 有哪些类型
+pdfscan types new vocab-book --name "英语单词书"
+pdfscan build --type vocab-book …
+```
+
+只想临时换排版，仍可用 `build.py --layout-file layouts/xxx.py`（轻量试验口子）。
 
 ## 配置
 
@@ -79,12 +87,25 @@ skill（识别流程）
 `tools/pdfscan_ocr.py` 负责调度，`tools/validate_content_list.py` 负责验收「同构契约」。
 新增一家 = 加一个目录，不改下游代码。
 
+## 科普：教材类型是什么
+
+一个类型 = 一处输出设计，存在 `assets/skills/pdf-scan-to-obsidian/types/<id>/`：
+
+| 文件 | 决定 |
+|---|---|
+| `type.json` | 字段契约（验收什么）、产物文件名、附件目录、标签 |
+| `prompt.md` | 逐页转写要提取什么（只在需要开子代理看图核对时读） |
+| `layout.py` | 排成几册、每册怎么组织 |
+
+`build.py --type <id>` 会同时接管排版、命名、标签和**字段验收**（缺字段会逐页列出，`--strict` 时拒绝写文件）。
+不给 `--type` 时行为与旧版一致。
+
 ## 目录结构
 
 ```
 ├─ lib/index.js            插件逻辑（投放 skill / 建环境 / 写凭据）
 ├─ cordis.patch.yml        挂载声明
-├─ assets/skills/          skill 模板（SKILL.md + tools/ + layouts/）
+├─ assets/skills/          skill 模板（SKILL.md + tools/ + types/ + layouts/）
 ├─ locale/                 中英文显示元数据
 ├─ docs/DETAIL.md          插件详情页
 └─ icon.svg
@@ -93,8 +114,10 @@ skill（识别流程）
 ## 更新
 
 1. `git pull`（或替换目录）
-2. 如果更新涉及 skill 模板：设置里打开「刷新 skill 文件」→ 保存 → 再关掉
+2. 如果更新涉及 skill 模板（`assets/skills/`）：设置里打开「刷新 skill 文件」→ 保存 → 再关掉
    （会覆盖你对 skill 文件的本地修改）
+
+> 0.4.0 起 skill 模板从 0.3.0 的「五件套」升级为「类型系统」，**必须刷新一次 skill 文件**才会生效。
 
 ## 卸载
 

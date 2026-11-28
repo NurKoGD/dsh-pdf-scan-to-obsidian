@@ -1,0 +1,28 @@
+{
+  "id": "__TYPE_ID__",
+  "name": "__TYPE_NAME__",
+  "version": 1,
+  "description": "__TODO__ 一句话说清：这种书长什么样、产出给谁看。",
+  "applies_to": [
+    "__TODO__ 什么样的书/资料适合用这个类型"
+  ],
+  "layout": "layout.py",
+  "prompt": "prompt.md",
+  "attach_dir": "附件",
+  "tags": ["__TYPE_TAG__", "扫描版"],
+  "alias_prefix": "",
+  "source": "扫描版 PDF",
+  "files": {
+    "report": "00-提取报告.md",
+    "body": "01-正文-{stem}.md",
+    "items": "02-条目-{stem}.md",
+    "figures": "03-图表清单.md"
+  },
+  "contract": {
+    "page_required": ["pdf_page", "printed_page", "body_md", "items", "figures"],
+    "item_required": ["label", "title_md", "body_md"],
+    "figure_required": ["desc"],
+    "at_least_one": ["body_md", "items"]
+  },
+  "report_notes": "__TODO__ 一句话说明这类产物的结构（会写进提取报告）。"
+}

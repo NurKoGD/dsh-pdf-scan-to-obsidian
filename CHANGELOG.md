@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0
+
+- skill 模板升级为**教材类型系统**：输出形态不再写死成「知识点 / 例题 / 课后题」
+  - 新增 `types/`：`type.json`（字段契约 + 文件名 + 标签）、`prompt.md`（转写规格）、`layout.py`（排版）
+  - 内置 `math-textbook`（= 原来的五件套，逐字节等价）+ `_template` 新建骨架
+  - 新增 `tools/pdfscan_types.py`：`list` / `show` / `check` / `new` / `path`
+  - `build.py` 新增 `--type <id>` 与 `--strict`；文件名、标签、别名、附件目录、契约验收都由类型驱动
+  - `check_batches.py` 新增 `--type <id>`，按类型契约验收字段
+  - 新增教程 `types/README.md`（单词书 / 试卷 / 代码教材三种配方 + 踩坑清单）
+- 新增 `types/math-textbook/structure.example.py`：确定性结构化脚本的参考实现（改 CONFIG 即可换书）
+- 清理：删掉第 1 讲时代的 `tools/assemble.py`、`tools/make_report.py`
+- 补 `LICENSE`（MIT）到 skill 目录
+
+> 升级提示：本版改了 `assets/skills/`，需要在设置里打开一次「刷新 skill 文件」并保存，
+> 否则 `<DSH_HOME>/skills/` 下的旧模板仍然生效。
+
 ## 0.3.0
 
 - 设置页重做：去掉卡片堆叠、解释性长句和路径信息，文案减少约 56%（434 → 193 字）

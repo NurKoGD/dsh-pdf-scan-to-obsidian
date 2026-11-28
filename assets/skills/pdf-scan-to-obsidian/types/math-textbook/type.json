@@ -1,0 +1,32 @@
+{
+  "id": "math-textbook",
+  "name": "数学教材（讲/章制）",
+  "version": 1,
+  "description": "考研数学类扫描教材：按「知识点 / 例题 / 课后题」三册拆，例题与章末习题的解答折叠。默认类型。",
+  "applies_to": [
+    "张宇 30 讲、复习全书这类分讲/分章教材",
+    "正文 = 定理/定义/注 + 例题，章末有习题与解答"
+  ],
+  "layout": "layout.py",
+  "prompt": "prompt.md",
+  "attach_dir": "附件",
+  "tags": ["教材", "扫描版"],
+  "alias_prefix": "张宇30讲",
+  "source": "27张宇基础30讲-高数.pdf（扫描版）",
+  "files": {
+    "report": "00-提取报告.md",
+    "knowledge": "01-知识点-{stem}.md",
+    "examples": "02-例题-{stem}.md",
+    "exercises": "03-课后题-{stem}.md",
+    "figures": "04-图表清单.md"
+  },
+  "contract": {
+    "page_required": ["pdf_page", "printed_page", "knowledge_md", "examples", "exercises", "figures"],
+    "example_required": ["label", "statement_md", "solution_md"],
+    "exercise_required": ["label", "statement_md", "answer_md"],
+    "figure_required": ["desc"],
+    "at_least_one": ["knowledge_md", "examples", "exercises"],
+    "note": "字段名必须与 tools/group_pages.py → 转写 JSON 的约定一致；build.py 的默认合并逻辑（跨页续写、编号去重）只认 knowledge_md / examples / exercises / figures 这四组。"
+  },
+  "report_notes": "三册结构：知识点按页切段并带 `%% PDF p.N · 书页 M %%` 锚点；例题按编号合并跨页；课后题答案默认折叠。"
+}

@@ -34,6 +34,7 @@ shift || true
 case "$cmd" in
   prep)    exec "$PY" "$TOOLS/pdf_prep.py" "$@" ;;
   ocr)     exec "$PY" "$TOOLS/pdfscan_ocr.py" "$@" ;;
+  types)   exec "$PY" "$TOOLS/pdfscan_types.py" "$@" ;;
   validate) exec "$PY" "$TOOLS/validate_content_list.py" "$@" ;;
   textin)  exec "$PY" "$TOOLS/textin_parse.py" "$@" ;;
   paddle)  exec "$PY" "$TOOLS/paddleocr_parse.py" "$@" ;;
@@ -54,6 +55,13 @@ case "$cmd" in
     cat <<EOF
 pdfscan —— 图片型 PDF → Obsidian 笔记（云端识别 + 本地脚本格式化 + 定点看图核对）
 
+  ⭐ 先选「教材类型」（决定提什么 / 存成什么字段 / 排成什么）：
+    pdfscan types list                        看有哪些类型、哪个就绪
+    pdfscan types show math-textbook          看一个类型的完整定义
+    pdfscan types check --all                 校验全部类型
+    pdfscan types new my-type --name "我的类型"  新建一个类型（复制模板）
+    （教程：<skill>/types/README.md；类型目录：<skill>/types/<id>/）
+
   识别后端可插拔（registry 在 tools/providers/）：
     pdfscan ocr list                          看有哪几家、凭据是否就绪
     pdfscan ocr run --provider auto --pdf 切片.pdf --first-page A --out content_list.json
@@ -67,9 +75,10 @@ pdfscan —— 图片型 PDF → Obsidian 笔记（云端识别 + 本地脚本�
   pdfscan repair   --pages-raw X [--offset 6] [--dry-run]          确定性修复 \\to 丢失 / 补页码
   pdfscan batches  [--batch-size 7]                                切子代理批次
   pdfscan fix      [--offset 6] [--work-dir DIR]                   回填复核修正
-  pdfscan check    [--sub fixed|out] [--work-dir DIR]              确定性检查
+  pdfscan check    [--sub fixed|out] [--work-dir DIR] [--type ID]   确定性检查 + 类型契约验收
   pdfscan loss     --content-list X --pages-raw Y [--offset 6]     内容丢失对照（逐级差分）
-  pdfscan build    --title "第N讲 …" --out-dir DIR [--layout-file …] 组装成品（默认五件套）
+  pdfscan build    --type math-textbook --title "第N讲 …" --out-dir DIR
+                                                                   按类型组装成品（缺省 = 旧五件套）
 
   单家直调（老命令，仍可用）：
   pdfscan paddle / textin / adapt-paddle / adapt-textin
@@ -82,7 +91,7 @@ pdfscan —— 图片型 PDF → Obsidian 笔记（云端识别 + 本地脚本�
   凭据：<skill>/.secrets.paddleocr（PADDLEOCR_ACCESS_TOKEN）
         <skill>/.secrets.textin（TI_APP_ID / TI_SECRET_CODE）
 
- 换产出形态：build.py --layout-file layouts/xxx.py（契约见 layouts/README.md）
+  换产出形态：优先用「类型」（types/<id>/，pdfscan types list）；轻量试验再用 build.py --layout-file（教程见 types/README.md）
 
 工具箱：$PDFSCAN_HOME（环境变量 PDFSCAN_HOME 可覆盖）
 完整流程与成本铁律：$TOOLS/README.md

@@ -19,6 +19,20 @@
 Skill 会先拆页渲染（0 额度）把页图给你看，再走识别、归组、抽查、组装，最后出提取报告 / 知识点 /
 例题 / 课后题 / 图表清单。
 
+## 产物形态可选（教材类型）
+
+产出不再写死成「知识点 / 例题 / 课后题」一套。skill 里的 `types/<id>/` 把「提什么（`prompt.md`）+
+存成什么字段（`type.json`）+ 排成什么（`layout.py`）」打包成一个可复用类型：
+
+```bash
+pdfscan types list                 # 有哪些类型（内置 math-textbook）
+pdfscan types new vocab-book --name "英语单词书"   # 新建，复制骨架
+pdfscan build --type vocab-book …  # 按类型组装
+```
+
+内置 `math-textbook`（数学教材）。单词书 / 试卷 / 代码教材三种配方写在
+`types/README.md` 里，复制骨架后改字段即可，不需要改 `build.py`。
+
 ## 设置项
 
 | 字段 | 默认 | 说明 |

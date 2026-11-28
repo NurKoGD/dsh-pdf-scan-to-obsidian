@@ -18,6 +18,17 @@ source .venv/bin/activate    # 之后所有命令统一写 python
 
 ## 标准流程（每步都标了花不花额度）
 
+> **先选类型。** 「类型」= 一处输出设计（提什么 / 存成什么字段 / 排成什么），
+> 存在 `<skill>/types/<id>/`，教程见 `types/README.md`。不用类型也能跑（= 旧的默认五件套）。
+>
+> ```bash
+> pdfscan types list                      # 有哪几种、哪个就绪
+> pdfscan types check --all               # 校验定义
+> pdfscan types new my-type --name "…"    # 新建（复制 _template，或 --from math-textbook）
+> ```
+>
+> 选好之后，下面第 3 步的转写规格用 `types/<id>/prompt.md`，第 8 步组装用 `build.py --type <id>`。
+
 > **识别后端可切换。** 默认 MinerU 云（第 2 步）。MinerU 官方 API 排队/故障时换后端，
 > 产出的 `content_list.json` 与 MinerU 同构，**第 3 步往下完全不变**。
 >
@@ -116,6 +127,7 @@ python tools/build.py \
 
 | 脚本 | 作用 |
 |---|---|
+| `pdfscan_types.py` | **教材类型注册表**：`list` / `show` / `check` / `new` / `path`（类型定义在 `<skill>/types/`，教程见 `types/README.md`） |
 | `pdf_prep.py` | 从大 PDF 拆页段 + 渲染页图 |
 | `paddleocr_parse.py` | **识别后端（首选备用）**：PaddleOCR 官方 API / PaddleOCR-VL |
 | `pdfscan_ocr.py` | **多后端统一入口**：`list` 看凭据状态，`run --provider <id\|auto>` 跑 parse+adapt（registry 见 `providers/README.md`） |
@@ -127,8 +139,7 @@ python tools/build.py \
 | `repair_mineru.py` | MinerU 系统性缺陷的确定性修复（`\to` 丢失、页码回填；逐条 before/after、幂等） |
 | `make_batches.py` | 切子代理批次任务 |
 | `apply_fixes.py` | 复核 before/after 精确回填 + 偏移补页码 |
-| `check_batches.py` | 确定性检查 |
+| `check_batches.py` | 确定性检查（`--type <id>` 时按类型 contract 一并验收字段） |
 | `loss_check.py` | 内容丢失对照（MinerU → 归组 → 成品，逐级差分；含"墨水 vs 文本量"漏识别筛查） |
-| `build.py` | 组装三册 + 图表清单 + 提取报告（参数化） |
+| `build.py` | 组装成品（`--type <id>` 选类型；`--layout-file` 临时换布局；`--strict` 契约不过就不写文件） |
 
-> 历史脚本 `assemble.py` / `make_report.py` 是第1讲专用的早期版本，逻辑已合并进 `build.py`，保留仅作参考。
