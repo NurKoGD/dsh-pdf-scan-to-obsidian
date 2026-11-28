@@ -21,7 +21,7 @@
 
 ---
 
-## 2. 发版 6 步（Windows / PowerShell）
+## 2. 发版 7 步（Windows / PowerShell）
 
 ```powershell
 cd E:\GAODUAN\DeepSeekChat\pdf-scan-to-obsidian-plugin
@@ -34,7 +34,6 @@ node --test test/
 # ② 升版本号（手工改 package.json 的 version；或让对方改）
 
 # ③ 在 CHANGELOG.md 顶部加一节，写清「改了什么、用户要不要做什么」
-#    例：## 0.4.3
 
 # ④ 提交
 git add -A
@@ -46,6 +45,9 @@ git tag v0.4.3
 # ⑥ 推分支 + 推 tag —— GitHub Desktop 只推分支，tag 必须单独推
 git push origin main
 git push origin --tags
+
+# ⑦ 发布到 npm（这样用户才能在插件列表里点「更新」）
+npm publish --access public
 ```
 
 只想推一个 tag：`git push origin v0.4.3`。
@@ -66,7 +68,34 @@ git push origin --tags
 
 ---
 
-## 4.（可选）建 Release
+## 5. 发布到 npm（推荐，用户才能「一键更新」）
+
+只从 GitHub / 本地目录装的插件，插件页**没有更新按钮**（git 源只有在记录成完整 commit 时才可更新）。
+从 npm 装的版本，插件页会读 `pnpm view` 的版本列表并显示「更新」。
+
+首次配置（只做一次）：
+
+```powershell
+npm login                 # 浏览器/终端登录，邮箱必须已验证
+npm publish --access public
+```
+
+之后每版：
+
+```powershell
+# 版本号已在 package.json 里升好
+npm publish --access public
+# 发布前会自动跑一次 node --test（package.json 的 prepublishOnly）
+```
+
+注意：
+
+- **同一版本号不能重复发布**：改了代码没升版本，`npm publish` 会报 `EPUBLISHCONFLICT`。
+- 包名 `dsh-pdf-scan-to-obsidian`（无 scope）。0.4.3 起已移除 `private: true`，否则 `npm publish` 会被拒。
+- 没有写 `engines.dsh`：当前 DSH 是 `0.2.2-rc.5`，写成 `>=0.2.2` 会把它自己判为不兼容（semver 里 rc < 正式版）。
+- 发布后到 `https://www.npmjs.com/package/dsh-pdf-scan-to-obsidian` 确认版本、README、`files` 清单。
+
+## 6.（可选）建 Release
 
 网页 → `https://github.com/NurKoGD/dsh-pdf-scan-to-obsidian/releases/new`
 
@@ -76,7 +105,7 @@ git push origin --tags
 - 如果这一版动了 `assets/skills/`，务必写一句：
   **「升级后请到 设置 → PDF 转 Obsidian → Skill 模板 点「刷新」」**
 
-## 5.（可选）上传可一键安装的 tgz
+## 7.（可选）上传可一键安装的 tgz
 
 ```powershell
 pnpm pack --pack-destination dist
@@ -87,7 +116,7 @@ pnpm pack --pack-destination dist
 
 ---
 
-## 6. 发版前检查清单
+## 8. 发版前检查清单
 
 - [ ] `node --test test/` 全绿（当前 31 项）
 - [ ] `package.json` version、`CHANGELOG.md`、tag 名**三者一致**
@@ -96,10 +125,11 @@ pnpm pack --pack-destination dist
 - [ ] `locale/*.json` 合法 JSON、没有 `meta.detail`（本插件不发预览图，详情页回退 README）
 - [ ] CHANGELOG 里写了「用户需要做什么」（刷新 skill / 重启 DSH / 无需操作）
 - [ ] tag 已推上去：`git ls-remote --tags origin`
+- [ ] `npm publish --access public` 成功，`npm view dsh-pdf-scan-to-obsidian version` 等于新版本
 
 ---
 
-## 7. 常见坑
+## 9. 常见坑
 
 | 现象 | 原因 / 处理 |
 |---|---|
@@ -108,10 +138,12 @@ pnpm pack --pack-destination dist
 | 用户升级后 skill 还是旧的 | 改了 `assets/skills/`，用户需要点一次「刷新」（设置页会提示） |
 | 打包后插件图标变默认 | `files` 里漏了 `icon.svg` |
 | 详情页显示 README 而不是自定义文档 | 正常：本插件不发 `docs/DETAIL.md`，规范允许回退 README |
+| 插件页没有「更新」按钮 | 装的是 git / 本地目录源；从 npm 装的才有（`update: registry`） |
+| `npm publish` 报 `EPUBLISHCONFLICT` | 版本号没升，同一版本不能发两次 |
 
 ---
 
-## 8. 回滚
+## 10. 回滚
 
 - 看旧代码：`git checkout v0.4.1`（看完 `git switch main` 回来）
 - 用户装回旧版：在 profile 里把依赖改成旧 tag / 旧 tgz，再让插件刷新 skill

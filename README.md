@@ -8,7 +8,17 @@
 
 ## 安装
 
-**方式一：本地目录**
+**方式一：npm（推荐）**
+
+插件页 → 安装 → 输入包名：
+
+```
+dsh-pdf-scan-to-obsidian
+```
+
+从 npm 装的版本，**在插件列表里点「更新」就能升级**，不用重新配。
+
+**方式二：本地目录**
 
 1. 下载或 clone 本仓库
 2. 先在仓库目录里跑一次 `npm install`（只为装 `@deepseek-ai/schemastery` 这一个依赖；
@@ -17,10 +27,11 @@
 4. 打开本插件的设置，粘贴 PaddleOCR Token（[AI Studio 账号页](https://aistudio.baidu.com/account/accessToken)获取）
 5. 等状态从「安装中」变成「已就绪」（约 8–12 分钟，后台进行）
 
-**方式二：命令行**
+**方式三：命令行**
 
 ```bash
-dsh plugin --profile desktop add link:/path/to/dsh-pdf-scan-to-obsidian
+dsh plugin --profile desktop add dsh-pdf-scan-to-obsidian        # 从 npm
+dsh plugin --profile desktop add link:/path/to/dsh-pdf-scan-to-obsidian   # 本地目录
 ```
 
 ## 用法
