@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2
+
+- 按 DSH 插件规范修正打包与详情页：
+  - `files` 补上 `icon.svg`（打 tgz / 发 npm 时图标不再丢失）
+  - 删掉 `docs/DETAIL.md` 与两个 locale 的 `meta.detail`，详情页回退到本 README
+    （规范要求 detail 文档只能是「一张图 + 说明写在 meta.description」；本插件不发预览图）
+  - `repository` / `bugs` / `homepage` 换成真实地址（NurKoGD）
+- 单测 31 项仍全绿
+
 ## 0.4.1
 
 - 设置页新增 **Skill 模板** 一行：显示「模板 vX · 本地 vY」，不一致时标 **需刷新** 并提供一键「刷新」

@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Scanned PDF to Obsidian",
-    "description": "Turns scanned PDFs into Obsidian-ready notes via PaddleOCR-VL. Output shapes are pluggable textbook types (math textbook built in; word lists, exam papers and code books can be added). The plugin provisions the Python environment, stores the token, and hosts the skill.",
-    "detail": "docs/DETAIL.md"
+    "description": "Turns scanned PDFs into Obsidian-ready notes via PaddleOCR-VL. Output shapes are pluggable textbook types (math textbook built in; word lists, exam papers and code books can be added). The plugin provisions the Python environment, stores the token, and hosts the skill."
   }
 }

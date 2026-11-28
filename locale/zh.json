@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "PDF 扫描件转 Obsidian",
-    "description": "把扫描版 PDF 交给 PaddleOCR-VL 识别，整理成 Obsidian 能正常渲染的笔记。输出形态按「教材类型」可插拔（内置数学教材：知识点 / 例题 / 课后题，可新建单词书、试卷等）。插件负责装环境、配 Token、托管 skill。",
-    "detail": "docs/DETAIL.md"
+    "description": "把扫描版 PDF 交给 PaddleOCR-VL 识别，整理成 Obsidian 能正常渲染的笔记。输出形态按「教材类型」可插拔（内置数学教材：知识点 / 例题 / 课后题，可新建单词书、试卷等）。插件负责装环境、配 Token、托管 skill。"
   }
 }

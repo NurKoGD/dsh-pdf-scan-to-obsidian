@@ -1,6 +1,6 @@
 {
   "name": "dsh-pdf-scan-to-obsidian",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "把扫描版 PDF 转成 Obsidian 笔记：自动建 Python 环境、托管 pdf-scan-to-obsidian skill、设置页里配 PaddleOCR Token；输出形态按「教材类型」可插拔。",
   "type": "module",
@@ -18,8 +18,8 @@
     "client.js",
     "assets",
     "locale",
-    "docs",
     "cordis.patch.yml",
+    "icon.svg",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -58,10 +58,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/<your-name>/dsh-pdf-scan-to-obsidian.git"
+    "url": "git+https://github.com/NurKoGD/dsh-pdf-scan-to-obsidian.git"
   },
   "bugs": {
-    "url": "https://github.com/<your-name>/dsh-pdf-scan-to-obsidian/issues"
+    "url": "https://github.com/NurKoGD/dsh-pdf-scan-to-obsidian/issues"
   },
-  "homepage": "https://github.com/<your-name>/dsh-pdf-scan-to-obsidian#readme"
+  "homepage": "https://github.com/NurKoGD/dsh-pdf-scan-to-obsidian#readme"
 }

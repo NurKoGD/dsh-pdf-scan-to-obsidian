@@ -106,8 +106,7 @@ skill（识别流程）
 ├─ lib/index.js            插件逻辑（投放 skill / 建环境 / 写凭据）
 ├─ cordis.patch.yml        挂载声明
 ├─ assets/skills/          skill 模板（SKILL.md + tools/ + types/ + layouts/）
-├─ locale/                 中英文显示元数据
-├─ docs/DETAIL.md          插件详情页
+├─ locale/                 中英文显示元数据（详情页文案在 meta.description，回退到本 README）
 └─ icon.svg
 ```
 
