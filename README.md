@@ -132,6 +132,11 @@ skill（识别流程）
 - 识别走第三方云服务，PDF 切片会上传到 PaddleOCR
 - 插件本身不做识别、不写笔记、不常驻进程
 
+## 发版
+
+升版本号、打 tag、推 tag、建 Release 的完整流程与检查清单见 **[RELEASING.md](RELEASING.md)**。
+（要点：GitHub Desktop 不推 tag，打完 tag 要 `git push origin --tags`。）
+
 ## License
 
 MIT
