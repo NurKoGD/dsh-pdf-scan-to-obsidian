@@ -1,0 +1,47 @@
+name: Publish to npm
+
+# 触发：推送 v 开头的 tag（如 v0.4.3），或手动运行
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Trusted Publishing（OIDC）必需：让 npm 能校验「这次发布来自本仓库的这个 workflow」
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing 需要较新的 npm（>= 11.5.1）
+      - name: Upgrade npm
+        run: npm install -g npm@latest
+
+      - name: Check tag matches package.json version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          echo "tag=$TAG package.json=$PKG"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::tag 与 package.json version 不一致（tag=$TAG, package.json=$PKG）"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Test
+        run: npm test
+
+      # 注意：不要设置 NODE_AUTH_TOKEN。OIDC 会自动换成短期凭证。
+      - name: Publish (trusted publishing)
+        run: npm publish --access public --provenance

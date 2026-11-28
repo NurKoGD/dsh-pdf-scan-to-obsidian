@@ -149,3 +149,54 @@ pnpm pack --pack-destination dist
 - 用户装回旧版：在 profile 里把依赖改成旧 tag / 旧 tgz，再让插件刷新 skill
 - 已经推上去的 tag **不要删除后重用**：删了再打同名 tag，别人本地会冲突；确实要删用
   `git push origin :refs/tags/v0.4.3` 并同步通知用户
+
+## 11. 附：用 GitHub Actions 自动发布（Trusted Publishing）
+
+npm 从 2027-01 起不允许 token 直接发布，官方推荐的方式是 **Trusted Publishing（OIDC）**：
+由 GitHub Actions 用 OIDC 证明「这次发布来自本仓库的这个 workflow」，npm 据此放行，**全程不需要 token**。
+
+### 前提（很重要）
+
+**包必须已经存在于 npm 上**，才能在 npm 网页里给它配置 trusted publisher。
+所以顺序是：**先用 token 发一次 0.4.3 → 再配置 OIDC → 之后都走 Actions**。
+
+### 步骤 1：npm 网页配置 trusted publisher
+
+1. 打开 `https://www.npmjs.com/package/dsh-pdf-scan-to-obsidian` → **Settings**
+2. 找到 **Trusted publishing**（或 *Publishing access*）→ **Add trusted publisher** → 选 **GitHub Actions**
+3. 填：
+
+   | 字段 | 值 |
+   |---|---|
+   | Owner | `NurKoGD` |
+   | Repository | `dsh-pdf-scan-to-obsidian` |
+   | Workflow filename | `publish.yml`（**必须与 `.github/workflows/publish.yml` 同名**） |
+   | Environment | 留空（除非你在 workflow 里用了 `environment:`） |
+
+### 步骤 2：仓库里的 workflow（已就绪）
+
+`.github/workflows/publish.yml`，触发条件是推送 `v*` tag：
+校验 tag 与 `package.json` 版本一致 → 安装依赖 → 跑单测 → `npm publish --access public --provenance`。
+
+关键点都在里面：
+
+- `permissions: id-token: write`（OIDC 必需）
+- **不要**设置 `NODE_AUTH_TOKEN`
+- 先升级 npm（Trusted Publishing 需要 npm ≥ 11.5.1）
+- `package.json` 的 `repository` 必须指向本仓库（已满足）
+
+### 步骤 3：发布
+
+```powershell
+git tag v0.5.0
+git push origin v0.5.0
+```
+
+然后看 GitHub → **Actions → Publish to npm** 是否成功；成功后 npm 包页会出现 **Provenance** 标记。
+
+### 注意
+
+- 只支持 **GitHub-hosted runner**（自托管不行）
+- 同一版本号不能重复发布：每次必须先升 `package.json` 版本再打 tag
+- workflow 在 tag 推送时运行，**不要**同时用 token 手动再发一次，否则第二个会因为版本冲突失败
+- 仓库必须是公开的（`--provenance` 要求 public repo；私有仓库请去掉 `--provenance`）
